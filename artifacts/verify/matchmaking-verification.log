@@ -1,0 +1,57 @@
+ROOT=/home/dev/feedback/uid80354
+GO_BIN=/home/dev/toolchains/go127/bin/go (go version go1.27.4 linux/amd64)
+GOFMT_BIN=/home/dev/toolchains/go127/bin/gofmt
+=== RUN   TestFairEquityBalancesSegmentWait
+--- PASS: TestFairEquityBalancesSegmentWait (0.00s)
+=== RUN   TestRankPriorityBiasIsAttributedToRankRule
+--- PASS: TestRankPriorityBiasIsAttributedToRankRule (0.00s)
+=== RUN   TestWaitExpansionOpensCrossSegmentCompatibility
+--- PASS: TestWaitExpansionOpensCrossSegmentCompatibility (0.00s)
+=== RUN   TestQueueCapacityAndDuplicateRejection
+--- PASS: TestQueueCapacityAndDuplicateRejection (0.00s)
+=== RUN   TestComparisonBudgetIsHardCapped
+--- PASS: TestComparisonBudgetIsHardCapped (0.00s)
+=== RUN   TestMatchesPerTickBudgetIsHardCapped
+--- PASS: TestMatchesPerTickBudgetIsHardCapped (0.00s)
+=== RUN   TestConcurrentAddAndMatchInvariant
+--- PASS: TestConcurrentAddAndMatchInvariant (0.00s)
+=== RUN   TestRuleDisplayNameCoversAllRuleIDs
+--- PASS: TestRuleDisplayNameCoversAllRuleIDs (0.00s)
+=== RUN   ExampleMatchmaker_MatchAt
+--- PASS: ExampleMatchmaker_MatchAt (0.00s)
+PASS
+ok  	github.com/hajimehoshi/ebiten/v2/matchmaking	0.004s
+ok  	github.com/hajimehoshi/ebiten/v2/matchmaking	1.019s
+POLICY=rank_priority
+  resource_caps: queue=512 candidates/tick=512 comparisons/tick=200000 matches/tick=4
+  result: players=240 matches=120 remaining=0 ticks=30
+  segment tier=0 count=60 mean_wait=25.733333333s p95_wait=29s max_wait=29s
+  segment tier=1 count=60 mean_wait=18.266666666s p95_wait=22s max_wait=22s
+  segment tier=2 count=60 mean_wait=10.733333333s p95_wait=14s max_wait=14s
+  segment tier=3 count=60 mean_wait=3.266666666s p95_wait=7s max_wait=7s
+  equity: pass=false mean_ratio=7.8776 p95_ratio=4.1429 limits=[1.25,1.50]
+  primary_rule=rank_priority_order rule_name=高分优先排序 severity=root_cause contribution=0.94 correlation=-0.968
+  conclusion=等待偏差未达标：平均等待比 7.88（阈值 1.25），P95 等待比 4.14（阈值 1.50）。定位主因规则 rank_priority_order（高分优先排序）：排名降序锚点选择使高分段持续先进入匹配；分段越高等待越短，偏差可直接定位到 rank_priority_order。
+
+POLICY=fair_equity
+  resource_caps: queue=512 candidates/tick=512 comparisons/tick=200000 matches/tick=4
+  result: players=240 matches=120 remaining=0 ticks=30
+  segment tier=0 count=60 mean_wait=14.5s p95_wait=28s max_wait=29s
+  segment tier=1 count=60 mean_wait=14.5s p95_wait=28s max_wait=29s
+  segment tier=2 count=60 mean_wait=14.5s p95_wait=28s max_wait=29s
+  segment tier=3 count=60 mean_wait=14.5s p95_wait=28s max_wait=29s
+  equity: pass=true mean_ratio=1.0000 p95_ratio=1.0000 limits=[1.25,1.50]
+  primary_rule=-
+  conclusion=不同分段等待时间偏差在可接受范围：平均等待比 1.00 <= 1.25，P95 等待比 1.00 <= 1.50；未发现造成系统性偏差的主导规则，分段公平规则正在生效。
+
+SAMPLE_FAIR_MATCH_RULE_TRACE
+match-000001: 2 players, anchor=tier-0-player-000, primaryTier=0, decisiveRule=segment_equity
+- [queue_admission/admission] accepted: all members passed identity and finite-rating validation and the queue capacity bound
+- [segment_equity/ordering] selected: segment pressure orders tiers by mean and starved wait; equal pressure chooses the lower tier first
+- [wait_aging/ordering] applied: waiting duration increases urgency and expands the allowed rank window
+- [fifo_order/ordering] applied: inside a segment the oldest enqueued player is the anchor; rank does not override queue age
+- [rank_compatibility/filter] applied: compatibility allows tier gap <= 0 and rating distance <= 200.0; the window grows with wait
+- [match_assembly/selection] selected: assembled exactly 2 compatible players into match 000001
+- [resource_budget/capacity] applied: tick work stayed within the configured queue, candidate, comparison, and match caps
+
+DEMO_CHECK=pass: legacy bias is localized to rank_priority_order; fair policy meets equity and budget gates
