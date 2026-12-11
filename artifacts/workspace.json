@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid82149",
+  "B": "/home/dev/feedback/uid82149",
+  "sha": "f8cae779cb99bd9387eb7523ed15f509726ab0cf",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "hajimehoshi",
+    "repo": "ebiten",
+    "sha": "f8cae779cb99bd9387eb7523ed15f509726ab0cf"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "ebiten",
+    "cloneUrl": "https://github.com/RobertaWilde/ebiten.git"
+  },
+  "at": "2026-12-11T16:11:14.356Z"
+}
